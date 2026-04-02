@@ -69,12 +69,16 @@ try {
   const cacheablePaths = explicitDependencies
     .concat(implicitDependencies)
     .map((dep) => `docbuild/.lake/build/doc/${dep}`);
-  // Also cache doc-data which contains per-module declaration-data-*.bmp files.
-  // These are read by `doc-gen4 index` to produce the combined declaration-data.bmp.
-  // Without caching these, search breaks when HTML is restored from cache but
-  // the .bmp files are missing (causing the index to only contain project-specific
-  // declarations, not dependencies like Mathlib).
+  // Also cache doc-data which contains per-module declaration-data-*.bmp files
+  // and the .doc/.doc.trace/.doc.hash marker files that Lake uses for incremental
+  // builds of the :docInfo facet. Without caching these, Lake cannot tell that
+  // :docInfo has already been computed and rebuilds all modules from scratch.
   cacheablePaths.push("docbuild/.lake/build/doc-data");
+  // Cache the SQLite database that :docInfo populates. This is the main artifact
+  // produced by the :docInfo facet — each module's doc info is written here.
+  // Without it, even if trace files indicate work is done, :docs cannot generate
+  // HTML from the database.
+  cacheablePaths.push("docbuild/.lake/build/api-docs.db");
   // Also cache references.bib.
   cacheablePaths.push("docbuild/.lake/build/doc/references.bib");
 
